@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Usuarios - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">👥 Lista de Usuarios</h1>
+        <a href="{% url 'usuario_crear' %}" class="btn btn-primary">
+            ➕ Nuevo Usuario
+        </a>
+    </div>
+
+    {% if usuarios %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Saldo</th>
+                        <th>Transacciones</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                        <td><strong>#{{ usuario.id }}</strong></td>
+                        <td>{{ usuario.nombre }}</td>
+                        <td>{{ usuario.email }}</td>
+                        <td>
+                            <strong class="{% if usuario.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                ${{ usuario.saldo|floatformat:2 }}
+                            </strong>
+                        </td>
+                        <td>{{ usuario.num_transacciones }}</td>
+                        <td class="text-muted">{{ usuario.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'usuario_detalle' usuario.pk %}" class="btn btn-secondary btn-sm">
+                                    👁️ Ver
+                                </a>
+                                <a href="{% url 'usuario_editar' usuario.pk %}" class="btn btn-primary btn-sm">
+                                    ✏️ Editar
+                                </a>
+                                <a href="{% url 'usuario_eliminar' usuario.pk %}" class="btn btn-danger btn-sm">
+                                    🗑️ Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No hay usuarios registrados</p>
+            <a href="{% url 'usuario_crear' %}" class="btn btn-primary mt-4">
+                Crear primer usuario
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

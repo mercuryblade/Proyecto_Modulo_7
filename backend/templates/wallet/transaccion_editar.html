@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Transacción - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-header">
+        <h1 class="card-title">✏️ Editar Transacción #{{ transaccion.id }}</h1>
+    </div>
+
+    <div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+        <strong>Nota:</strong> Solo puedes modificar la descripción de la transacción.
+        El monto, tipo y usuario no se pueden cambiar para mantener la integridad del saldo.
+    </div>
+
+    <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <span class="text-muted">Usuario:</span>
+                <strong>{{ transaccion.usuario.nombre }}</strong>
+            </div>
+            <div>
+                <span class="text-muted">Fecha:</span>
+                <strong>{{ transaccion.fecha|date:"d/m/Y H:i" }}</strong>
+            </div>
+            <div>
+                <span class="text-muted">Tipo:</span>
+                <span class="badge {% if transaccion.tipo == 'ingreso' %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ transaccion.tipo|title }}
+                </span>
+            </div>
+            <div>
+                <span class="text-muted">Monto:</span>
+                <strong class="{% if transaccion.tipo == 'ingreso' %}text-success{% else %}text-danger{% endif %}">
+                    ${{ transaccion.monto|floatformat:2 }}
+                </strong>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="descripcion">Descripción</label>
+            <input 
+                type="text" 
+                name="descripcion" 
+                id="descripcion" 
+                class="form-control" 
+                value="{{ transaccion.descripcion|default:'' }}"
+                placeholder="Ingrese una descripción"
+            >
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary">
+                Guardar Cambios
+            </button>
+            <a href="{% url 'transaccion_lista' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

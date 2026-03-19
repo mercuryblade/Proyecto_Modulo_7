@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Transacción #{{ transaccion.id }} - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px;">
+    <div class="card-header">
+        <h1 class="card-title">📄 Transacción #{{ transaccion.id }}</h1>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'transaccion_editar' transaccion.pk %}" class="btn btn-primary btn-sm">
+                ✏️ Editar
+            </a>
+            <a href="{% url 'transaccion_eliminar' transaccion.pk %}" class="btn btn-danger btn-sm">
+                🗑️ Eliminar
+            </a>
+        </div>
+    </div>
+
+    <div style="display: grid; gap: 1.5rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <div class="text-muted" style="font-size: 0.875rem; margin-bottom: 0.25rem;">Usuario</div>
+                <div style="font-weight: 500;">
+                    <a href="{% url 'usuario_detalle' transaccion.usuario.pk %}" style="text-decoration: none; color: var(--primary);">
+                        {{ transaccion.usuario.nombre }}
+                    </a>
+                </div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: 0.875rem; margin-bottom: 0.25rem;">Fecha</div>
+                <div style="font-weight: 500;">{{ transaccion.fecha|date:"d/m/Y H:i:s" }}</div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <div class="text-muted" style="font-size: 0.875rem; margin-bottom: 0.25rem;">Tipo</div>
+                <div>
+                    <span class="badge {% if transaccion.tipo == 'ingreso' %}badge-success{% else %}badge-danger{% endif %}" style="font-size: 1rem; padding: 0.5rem 1rem;">
+                        {{ transaccion.tipo|title }}
+                    </span>
+                </div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: 0.875rem; margin-bottom: 0.25rem;">Monto</div>
+                <div style="font-weight: 700; font-size: 1.75rem;" class="{% if transaccion.tipo == 'ingreso' %}text-success{% else %}text-danger{% endif %}">
+                    {% if transaccion.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ transaccion.monto|floatformat:2 }}
+                </div>
+            </div>
+        </div>
+
+        {% if transaccion.descripcion %}
+        <div>
+            <div class="text-muted" style="font-size: 0.875rem; margin-bottom: 0.25rem;">Descripción</div>
+            <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px;">
+                {{ transaccion.descripcion }}
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px; border: 1px solid var(--gray-200);">
+            <div class="text-muted" style="font-size: 0.875rem; margin-bottom: 0.5rem;">Saldo actual del usuario</div>
+            <div style="font-weight: 700; font-size: 1.25rem;" class="{% if transaccion.usuario.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                ${{ transaccion.usuario.saldo|floatformat:2 }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'transaccion_lista' %}" class="btn btn-secondary mt-4">
+    ← Volver a la lista
+</a>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Transacciones - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">📋 Lista de Transacciones</h1>
+        <a href="{% url 'transaccion_crear' %}" class="btn btn-success">
+            💸 Nueva Transacción
+        </a>
+    </div>
+
+    <!-- Filtros -->
+    <form method="get" style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <div>
+            <select name="tipo" class="form-control" style="width: auto;">
+                <option value="">Todos los tipos</option>
+                <option value="ingreso" {% if filtro_tipo == 'ingreso' %}selected{% endif %}>Ingresos</option>
+                <option value="egreso" {% if filtro_tipo == 'egreso' %}selected{% endif %}>Egresos</option>
+            </select>
+        </div>
+        <div>
+            <select name="usuario" class="form-control" style="width: auto;">
+                <option value="">Todos los usuarios</option>
+                {% for usuario in usuarios %}
+                    <option value="{{ usuario.id }}" {% if filtro_usuario == usuario.id|stringformat:"i" %}selected{% endif %}>
+                        {{ usuario.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">
+            🔍 Filtrar
+        </button>
+        {% if filtro_tipo or filtro_usuario %}
+            <a href="{% url 'transaccion_lista' %}" class="btn btn-secondary">
+                ✕ Limpiar
+            </a>
+        {% endif %}
+    </form>
+
+    {% if transacciones %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Tipo</th>
+                        <th>Monto</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trans in transacciones %}
+                    <tr>
+                        <td><strong>#{{ trans.id }}</strong></td>
+                        <td class="text-muted">{{ trans.fecha|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'usuario_detalle' trans.usuario.pk %}" style="text-decoration: none; color: var(--primary);">
+                                {{ trans.usuario.nombre }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge {% if trans.tipo == 'ingreso' %}badge-success{% else %}badge-danger{% endif %}">
+                                {{ trans.tipo|title }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 600;" class="{% if trans.tipo == 'ingreso' %}text-success{% else %}text-danger{% endif %}">
+                            {% if trans.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ trans.monto|floatformat:2 }}
+                        </td>
+                        <td class="text-muted">{{ trans.descripcion|default:"-"|truncatechars:30 }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{% url 'transaccion_detalle' trans.pk %}" class="btn btn-secondary btn-sm">
+                                    👁️ Ver
+                                </a>
+                                <a href="{% url 'transaccion_editar' trans.pk %}" class="btn btn-primary btn-sm">
+                                    ✏️ Editar
+                                </a>
+                                <a href="{% url 'transaccion_eliminar' trans.pk %}" class="btn btn-danger btn-sm">
+                                    🗑️ Eliminar
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No hay transacciones registradas</p>
+            <a href="{% url 'transaccion_crear' %}" class="btn btn-success mt-4">
+                Registrar primera transacción
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

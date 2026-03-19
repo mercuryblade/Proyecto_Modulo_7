@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Alke Wallet{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 1.5rem; font-size: 1.75rem; color: var(--gray-900);">
+    Dashboard
+</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Usuarios</div>
+        <div class="stat-value">{{ total_usuarios }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Transacciones</div>
+        <div class="stat-value">{{ total_transacciones }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Saldo Total del Sistema</div>
+        <div class="stat-value">${{ saldo_total|floatformat:2 }}</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Acciones Rápidas</h2>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <a href="{% url 'usuario_crear' %}" class="btn btn-primary">
+                ➕ Nuevo Usuario
+            </a>
+            <a href="{% url 'transaccion_crear' %}" class="btn btn-success">
+                💸 Nueva Transacción
+            </a>
+            <a href="{% url 'usuario_lista' %}" class="btn btn-secondary">
+                👥 Ver Usuarios
+            </a>
+            <a href="{% url 'transaccion_lista' %}" class="btn btn-secondary">
+                📋 Ver Transacciones
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Últimas Transacciones</h2>
+        </div>
+        {% if ultimas_transacciones %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Tipo</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for trans in ultimas_transacciones %}
+                        <tr>
+                            <td>{{ trans.usuario.nombre }}</td>
+                            <td>
+                                <span class="badge {% if trans.tipo == 'ingreso' %}badge-success{% else %}badge-danger{% endif %}">
+                                    {{ trans.tipo|title }}
+                                </span>
+                            </td>
+                            <td class="{% if trans.tipo == 'ingreso' %}text-success{% else %}text-danger{% endif %}">
+                                {% if trans.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ trans.monto|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No hay transacciones registradas</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

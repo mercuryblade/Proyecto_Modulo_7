@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Transacción - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px;">
+    <div class="card-header">
+        <h1 class="card-title" style="color: var(--danger);">⚠️ Confirmar Eliminación</h1>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>¡Atención!</strong> Esta acción revertirá el saldo del usuario.
+    </div>
+
+    <p style="margin-bottom: 1rem;">
+        ¿Estás seguro de que deseas eliminar esta transacción?
+    </p>
+
+    <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 0.5rem;">
+            <span class="text-muted">Usuario:</span> 
+            <strong>{{ transaccion.usuario.nombre }}</strong>
+        </div>
+        <div style="margin-bottom: 0.5rem;">
+            <span class="text-muted">Tipo:</span>
+            <span class="badge {% if transaccion.tipo == 'ingreso' %}badge-success{% else %}badge-danger{% endif %}">
+                {{ transaccion.tipo|title }}
+            </span>
+        </div>
+        <div style="margin-bottom: 0.5rem;">
+            <span class="text-muted">Monto:</span>
+            <strong class="{% if transaccion.tipo == 'ingreso' %}text-success{% else %}text-danger{% endif %}">
+                {% if transaccion.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ transaccion.monto|floatformat:2 }}
+            </strong>
+        </div>
+        <div style="margin-bottom: 0.5rem;">
+            <span class="text-muted">Fecha:</span> {{ transaccion.fecha|date:"d/m/Y H:i" }}
+        </div>
+        {% if transaccion.descripcion %}
+        <div>
+            <span class="text-muted">Descripción:</span> {{ transaccion.descripcion }}
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="background: #fef3c7; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid #fcd34d;">
+        <strong>Efecto en el saldo:</strong>
+        <p style="margin: 0.5rem 0 0 0;">
+            {% if transaccion.tipo == 'ingreso' %}
+                Se restará <strong>${{ transaccion.monto|floatformat:2 }}</strong> del saldo de {{ transaccion.usuario.nombre }}
+            {% else %}
+                Se sumará <strong>${{ transaccion.monto|floatformat:2 }}</strong> al saldo de {{ transaccion.usuario.nombre }}
+            {% endif %}
+        </p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-danger">
+                🗑️ Sí, Eliminar
+            </button>
+            <a href="{% url 'transaccion_lista' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

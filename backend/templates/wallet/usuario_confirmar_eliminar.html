@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Usuario - Alke Wallet{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px;">
+    <div class="card-header">
+        <h1 class="card-title" style="color: var(--danger);">⚠️ Confirmar Eliminación</h1>
+    </div>
+
+    <div class="alert alert-warning">
+        <strong>¡Atención!</strong> Esta acción no se puede deshacer.
+    </div>
+
+    <p style="margin-bottom: 1rem;">
+        ¿Estás seguro de que deseas eliminar al usuario <strong>{{ usuario.nombre }}</strong>?
+    </p>
+
+    <div style="background: var(--gray-100); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 0.5rem;">
+            <span class="text-muted">Email:</span> {{ usuario.email }}
+        </div>
+        <div style="margin-bottom: 0.5rem;">
+            <span class="text-muted">Saldo:</span> ${{ usuario.saldo|floatformat:2 }}
+        </div>
+        <div>
+            <span class="text-muted">Registrado:</span> {{ usuario.fecha_creacion|date:"d/m/Y" }}
+        </div>
+    </div>
+
+    <p class="text-muted" style="font-size: 0.875rem; margin-bottom: 1.5rem;">
+        Al eliminar este usuario, también se eliminarán todas sus transacciones asociadas.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-danger">
+                🗑️ Sí, Eliminar
+            </button>
+            <a href="{% url 'usuario_lista' %}" class="btn btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
